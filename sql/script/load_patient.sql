@@ -1,0 +1,23 @@
+INSERT INTO patient (
+    first_name,
+    last_name,
+    birth_date,
+    gender,
+    address,
+    city,
+    state,
+    zip_code,
+    phone_number,
+    email,
+    emergency_contact_name,
+    emergency_contact_phone,
+    blood_type,
+    insurance_provider,
+    insurance_number,
+    marital_status,
+    preferred_language,
+    nationality,
+    allergies,
+    last_visit_date,
+    created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

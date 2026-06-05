@@ -1,0 +1,72 @@
+data_assets:
+
+  patient:
+    description: >
+      Core clinical patient table containing demographic,
+      contact, and insurance information loaded from raw ingestion.
+
+    columns:
+      first_name: { type: text }
+      last_name: { type: text }
+      birth_date: { type: date }
+      gender: { type: text }
+      address: { type: text }
+      city: { type: text }
+      state: { type: text }
+      zip_code: { type: text }
+      phone_number: { type: text }
+      email: { type: text }
+      emergency_contact_name: { type: text }
+      emergency_contact_phone: { type: text }
+      blood_type: { type: text }
+      insurance_provider: { type: text }
+      insurance_number: { type: text }
+      marital_status: { type: text }
+      preferred_language: { type: text }
+      nationality: { type: text }
+      allergies: { type: text }
+      last_visit_date: { type: date }
+      created_at: { type: timestamp }
+
+    tests:
+      - name: birth_date check
+        description: Birth date must exist
+        sql: sql/test/patient_birth_date.sql
+
+      - name: email check
+        description: Email must exist
+        sql: sql/test/patient_email.sql
+
+      - name: first_name check
+        description: first_name must exist
+        sql: sql/test/patient_first_name.sql
+
+      - name: last_name check
+        description: last_name must exist
+        sql: sql/test/patient_last_name.sql
+
+  fhir_patient:
+    description: >
+      FHIR-aligned patient representation derived from patient table.
+      Contains normalized identity, contact, and clinical metadata.
+
+    columns:
+      id: { type: string, description: "Deterministic pseudo-ID generated via hash" }
+      full_name: { type: string }
+      birth_date: { type: date }
+      gender: { type: text }
+      address: { type: text }
+      telecom: { type: json }
+      marital_status: { type: text }
+      insurance_number: { type: text }
+      nationality: { type: text }
+
+    transformation_logic: |
+      id = lower(hex(randomblob(length(first_name || last_name || birth_date || gender || email))))
+      full_name = first_name || ' ' || last_name
+      telecom = json_object(phone, email)
+
+    tests:
+      - name: Acurracy of source data
+        description: check if at least 80% of data on source are loaded on fhir_pacient table without any data error
+        sql: sql/test/fhir_patient_accuracy_80_perc.sql
